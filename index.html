@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasi Maligai - POS & Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Panel -->
+    <header>
+        <div class="logo">
+            <span class="logo-icon">🏪</span>
+            <div class="logo-text">Kasi Maligai POS</div>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" id="tab-pos" onclick="switchView('pos')">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                POS Shop
+            </button>
+            <button class="nav-tab" id="tab-menu" onclick="switchView('menu')">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                Manage Menu
+            </button>
+            <button class="nav-tab" id="tab-sales" onclick="switchView('sales')">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
+                Sales Reports
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- View 1: POS Screen -->
+        <section id="view-pos" class="view-section active">
+            <div class="pos-container">
+                <!-- Left Catalog Panel -->
+                <div class="catalog-panel">
+                    <div class="search-filter-bar">
+                        <div class="search-input-wrapper">
+                            <svg class="search-icon-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <input type="text" class="search-input" id="search-box" placeholder="Search grocery items..." oninput="filterItems()">
+                        </div>
+                        <div class="category-tags" id="category-filter-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="items-grid" id="items-grid-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Receipt / Cart Panel -->
+                <div class="cart-panel">
+                    <div class="cart-header">
+                        <div class="cart-title">
+                            🛒 Active Bill
+                            <span class="cart-count-badge" id="cart-item-count">0</span>
+                        </div>
+                        <button class="btn-clear-cart" onclick="clearCart()">
+                            🧹 Clear
+                        </button>
+                    </div>
+
+                    <div class="cart-items-list" id="cart-items-container">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="cart-summary">
+                        <span id="bill-subtotal" style="display:none;">₹0.00</span>
+                        <div class="summary-row total">
+                            <span>Total Bill</span>
+                            <span id="bill-total">₹0.00</span>
+                        </div>
+
+                        <div class="cart-actions">
+                            <button class="btn-action pay" onclick="openPaymentModal()">
+                                💳 Pay Now
+                            </button>
+                            <button class="btn-action print" onclick="printReceipt()">
+                                🖨️ Print Bill
+                            </button>
+                            <button class="btn-action clear" onclick="clearCart()">
+                                Delete Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View 2: Manage Menu (CRUD) -->
+        <section id="view-menu" class="view-section">
+            <div class="menu-panel">
+                <div class="panel-header-action">
+                    <h2 class="section-title">Manage Grocery Inventory</h2>
+                    <button class="btn-primary" onclick="openItemModal()">
+                        ➕ Add New Item
+                    </button>
+                </div>
+
+                <div class="crud-table-wrapper">
+                    <table class="crud-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crud-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- View 3: Sales Reports -->
+        <section id="view-sales" class="view-section">
+            <div class="sales-panel">
+                <h2 class="section-title">Sales Analytics & Dashboard</h2>
+                
+                <!-- Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon-box">
+                            💰
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Today's Sales</span>
+                            <span class="metric-value" id="sales-metric-today">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon-box yellow">
+                            📅
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Monthly Sales (June)</span>
+                            <span class="metric-value" id="sales-metric-month">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon-box blue">
+                            🧾
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Total Transactions</span>
+                            <span class="metric-value" id="sales-metric-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & History -->
+                <div class="charts-history-layout">
+                    <!-- SVG Chart Card -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-title">Daily Sales Trend (This Week)</div>
+                        <div class="chart-container" id="svg-chart-wrapper">
+                            <!-- SVG Chart injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Transaction Log -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-title">Recent Transactions</div>
+                        <div class="sales-history-list" id="sales-history-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal 1: Add/Edit Product Item -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="product-modal-title">Add New Grocery Item</h3>
+                <button class="btn-close-modal" onclick="closeItemModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form" onsubmit="saveProduct(event)">
+                    <input type="hidden" id="form-product-id">
+                    <div class="form-group">
+                        <label class="form-label" for="form-name">Item Name</label>
+                        <input type="text" class="form-control" id="form-name" required placeholder="e.g. Parle-G Biscuits">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="form-category">Category</label>
+                        <select class="form-control" id="form-category" required>
+                            <option value="groceries">Groceries & Staples</option>
+                            <option value="cold-drinks">Cold Drinks & Beverages</option>
+                            <option value="snacks">Chips & Snacks</option>
+                            <option value="essentials">Village Store Essentials</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="form-price">Price (₹)</label>
+                        <input type="number" step="0.01" class="form-control" id="form-price" required placeholder="e.g. 10.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="form-image">Product Image URL / Preset</label>
+                        <select class="form-control" id="form-image">
+                            <option value="assets/rice.png">Rice Bag Preset</option>
+                            <option value="assets/cola.png">Cola Can Preset</option>
+                            <option value="assets/chips.png">Chips Packet Preset</option>
+                            <option value="assets/soap.png">Soap Bar Preset</option>
+                            <option value="custom">Custom Image Link...</option>
+                        </select>
+                    </div>
+                    <!-- Visible if custom selected -->
+                    <div class="form-group" id="custom-image-url-group" style="display:none;">
+                        <label class="form-label" for="form-custom-image">Custom Image URL</label>
+                        <input type="text" class="form-control" id="form-custom-image" placeholder="https://example.com/image.png">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeItemModal()">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Pay Now QR Code -->
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Pay Now - Scan QR Code</h3>
+                <button class="btn-close-modal" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="payment-modal-body">
+                <div class="payment-amount-badge" id="payment-amount-display">₹0.00</div>
+                <img class="qr-code-img" src="assets/qr_code.png" alt="Payment QR Code">
+                <p class="payment-instructions">Scan this UPI QR code using any payment app (PhonePe, GPay, Paytm) to transfer the amount.</p>
+                <div style="display: flex; gap: 0.75rem; width: 100%;">
+                    <button class="btn-secondary" onclick="closePaymentModal()" style="flex:1;">Cancel</button>
+                    <button class="btn-primary" onclick="simulatePaymentSuccess()" style="flex:1; justify-content: center;">Confirm Paid</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Printer Friendly Receipt Container -->
+    <div class="print-receipt-container" id="printable-receipt-element">
+        <!-- Rendered dynamically by JS during printing -->
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
